@@ -17,7 +17,7 @@ async function enableOverlay(tab) {
       return;
     }
     await chrome.scripting.executeScript({
-      target: { tabId: tab.id }, world: 'ISOLATED', files: ['capture.js', 'overlay.js'],
+      target: { tabId: tab.id }, world: 'ISOLATED', files: ['model.js', 'capture.js', 'overlay.js'],
     });
     await chrome.action.setTitle({ tabId: tab.id, title: '打开波陶算牌浮窗' });
     await chrome.action.setBadgeText({ tabId: tab.id, text: '' });
@@ -30,13 +30,26 @@ function analyze(round, mode) {
   const input = { ...round, discarded: round.discards };
   const error = solver.validate(input);
   if (error) return { error };
+  const legal = moves => moves.filter(move => (move.type !== 'trade' || round.canTrade !== false)
+    && (move.type !== 'pass' || round.canPass !== false));
+  const fallback = round.canPass ? [{ type: 'pass', rank: 0 }] : [];
   if (mode === 'policy') {
     if (typeof PORTAU_POLICY_DATA !== 'object') return { error: '这个扩展包没带策略模型。' };
     learned ??= createPortauPolicy(model, PORTAU_POLICY_DATA);
-    return { moves: learned.recommend(input).slice(0, 3) };
+    const moves = legal(learned.recommend(input));
+    return { moves: (moves.length ? moves : fallback).slice(0, 3) };
   }
-  const result = solver.solve(input, { samples: 650, tree: mode === 'tree' });
-  return result.error ? { error: result.error } : { moves: result.results.slice(0, 3) };
+  // Keep the benchmarked fast ranking. The deeper mode uses the observed sequence and stock.
+  const { evidence, stockCount, dealerHandSize, canTrade, ...snapshot } = input;
+  const tree = mode === 'tree';
+  let result = solver.solve(tree ? input : snapshot, { samples: 650, tree });
+  if (result.error) return { error: result.error };
+  let moves = legal(result.results);
+  if (!tree && !moves.length && !fallback.length && round.canTrade === true) {
+    result = solver.solve(input, { samples: 650 });
+    if ('results' in result) moves = legal(result.results);
+  }
+  return { moves: (moves.length ? moves : fallback).slice(0, 3) };
 }
 
 async function openDetails(tab, round) {

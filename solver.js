@@ -57,12 +57,21 @@ function createPortauSolver(model) {
     const openings = filled.filter(rank => input.board[rank] === 1);
     const placements = filled.length - 1;
     const fresh = cards.fresh.length;
+    const observedDealer = Number.isInteger(input.dealerPoints) ? input.dealerPoints : null;
+    const observedHand = Number.isInteger(input.dealerHandSize) && input.dealerHandSize >= 0
+      && input.dealerHandSize <= 4 ? input.dealerHandSize : null;
+    const observedStock = input.stockCount;
+    if (observedDealer !== null && observedHand !== null && Number.isInteger(observedStock)
+        && observedStock >= 0 && observedHand + observedStock <= cards.unseen.length) {
+      return { histories: [{ score: observedDealer, hand: observedHand, deck: observedStock, weight: 1 }],
+        approximate: false };
+    }
     if (!placements) return { histories: [{ score: 0, hand: 4, deck: 47, weight: 1 }], approximate: false };
+    const minimumStock = input.canTrade === true ? 1 : 0;
     const population = new Map();
     const spareJokers = 4 - filled.filter(rank => input.board[rank] === 2).length
       - cards.hand.filter(card => cardRank(card) === JOKER).length
       - cards.discarded.filter(card => cardRank(card) === JOKER).length;
-    const observedDealer = Number.isInteger(input.dealerPoints) ? input.dealerPoints : null;
     let bestPenalty = Infinity;
     for (let sample = 0; sample < attempts; sample++) {
       const opening = openings[Math.floor(random() * openings.length)];
@@ -113,8 +122,9 @@ function createPortauSolver(model) {
         dealerTrades = Math.max(0, Math.min(dealerTradeLimit, scores[1] - observedDealer));
       }
       const consumed = placements + 4 * (passes[0] + passes[1]) + Math.max(0, ourTrades) + dealerTrades;
-      const deck = input.deckEmpty || cards.hand.length < 4 ? 0 : Math.max(0, 47 - consumed);
-      const dealerHand = deck ? 4 : Math.min(4, Math.max(0, 4 - Math.max(0, consumed - 47 - (4 - cards.hand.length))));
+      const deck = input.deckEmpty || cards.hand.length < 4 ? 0 : Math.max(minimumStock, 47 - consumed);
+      const dealerHand = observedHand ?? (deck ? 4
+        : Math.min(4, Math.max(0, 4 - Math.max(0, consumed - 47 - (4 - cards.hand.length)))));
       const shortage = Math.max(0, deck + dealerHand - cards.unseen.length);
       const shortTrades = Math.max(0, fresh - ourTrades);
       const excessTrades = Math.max(0, ourTrades - 4 * (turns / 2) - fresh);
@@ -668,6 +678,9 @@ function createPortauSolver(model) {
       if (!exchanging) model.runDealer(game, random);
       if (game.over || model.offersForfeit(game) || (input.deckEmpty && game.deck.length)) continue;
       if (Number.isInteger(input.dealerPoints) && game.dealer.points !== input.dealerPoints) continue;
+      if (Number.isInteger(input.dealerHandSize) && game.dealer.hand.length !== input.dealerHandSize) continue;
+      if (Number.isInteger(input.stockCount) && game.deck.length !== input.stockCount) continue;
+      if (input.canTrade === true && !game.deck.length) continue;
       if (!ranks.every(rank => boardView(game.board[rank]) === input.board[rank])) continue;
       const hand = game.player.hand.slice();
       game.player.hand = input.hand.map(({ rank, fresh }) => {

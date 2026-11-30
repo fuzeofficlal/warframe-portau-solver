@@ -155,6 +155,26 @@ test('recorded public moves and our own redraw update the dealer score belief', 
   assert.equal(solver.solve({ ...next, evidence }, { samples: 160 }).tracked, 0);
 });
 
+test('visible replay recognizes a Joker placed and reclaimed on the same slot', () => {
+  const source = readFileSync(require('node:path').join(__dirname, 'extension/capture.js'), 'utf8');
+  const findTurn = vm.runInNewContext(source + '\nobservePortauTurn');
+  const board = Array(14).fill(0);
+  board[2] = board[6] = 1;
+  const boardIds = Array(14).fill(null);
+  boardIds[2] = 'sun-2';
+  boardIds[6] = 'sun-6';
+  const before = { board, boardIds, hand: [
+    { id: 'sun-joker', rank: 14 }, { id: 'core-8', rank: 8 },
+  ], points: 4, dealerPoints: 3, dealerHandSize: 4, canPass: false };
+  const now = { ...before, board: board.slice(), boardIds: boardIds.slice(), hand: [
+    { id: 'core-8', rank: 8 }, { id: 'sun-9', rank: 9 },
+  ], points: 11, dealerPoints: 4 };
+  now.board[4] = 1;
+  now.boardIds[4] = 'bloom-4';
+  assert.deepEqual(JSON.parse(JSON.stringify(findTurn(model, before, now))),
+    { action: { type: 'play', index: 0, slot: 4 }, dealerPassed: false, dealt: 1 });
+});
+
 test('simulated worlds preserve the dealer score when it is publicly observed', () => {
   const game = position([[2, 2], [3, 3], [4, 4]], [10, 5, 8, 11], [], [7], 2);
   for (const dealerPoints of [0, 7]) {
@@ -162,6 +182,9 @@ test('simulated worlds preserve the dealer score when it is publicly observed', 
     assert.equal(worlds.length, 120);
     assert(worlds.every(world => world.dealer.points === dealerPoints));
   }
+  const known = { ...observe(game), dealerPoints: 7, stockCount: 38, dealerHandSize: 4 };
+  const { worlds } = solver.samplePublicWorlds(known, 120, 29482);
+  assert(worlds.every(world => world.deck.length === 38 && world.dealer.hand.length === 4));
 });
 
 test('tree pruning preserves the ranked estimates when both searches finish within their budget', () => {

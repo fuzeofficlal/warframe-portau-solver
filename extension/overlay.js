@@ -47,7 +47,8 @@
     select { max-width: 116px; padding: 3px 5px; }
     main { padding: 10px 13px 12px; border-top: 1px solid #3e304a; }
     .summary { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 6px; }
-    .scores, .status, .note { margin: 0; font-size: 12px; color: #cebdd7; }
+    .scores, .status, .note, .record { margin: 0; font-size: 12px; color: #cebdd7; }
+    .record { margin-top: 7px; }
     .note { margin-top: 7px; color: #f7d38b; }
     .moves { margin: 7px 0 0; }
     .first { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 9px; background: #33253c; border-radius: 7px; }
@@ -81,6 +82,7 @@
           <ul class="alternatives"></ul>
         </div>
         <p class="note" hidden></p>
+        <p class="record" hidden></p>
         <button type="button" class="detail" disabled>打开完整版</button>
       </main>
     </section>
@@ -91,6 +93,8 @@
   const status = shadow.querySelector('.status');
   const scores = shadow.querySelector('.scores');
   const note = shadow.querySelector('.note');
+  const record = shadow.querySelector('.record');
+  const completed = [0, 0, 0];
   const moves = shadow.querySelector('.moves');
   const alternatives = shadow.querySelector('.alternatives');
   const best = shadow.querySelector('.first strong');
@@ -140,7 +144,7 @@
       status.textContent = result?.error ?? '没读到能走的牌。';
       return;
     }
-    status.textContent = mode.value === 'policy' ? '策略模型首选' : '推荐打法 · 预计胜率';
+    status.textContent = mode.value === 'policy' ? '策略模型首选' : '推荐打法 · 此局模拟胜率';
     best.textContent = moveName(primary);
     chance.textContent = moveValue(primary);
     alternatives.replaceChildren(...rest.map(move => {
@@ -200,6 +204,14 @@
     const key = JSON.stringify(next);
     if (key === lastKey) return;
     lastKey = key;
+    if (next.status === 'ended' && [-1, 0, 1].includes(next.outcome)
+        && (snapshot?.status !== 'ended' || ![-1, 0, 1].includes(snapshot.outcome))) {
+      completed[next.outcome + 1]++;
+      const [losses, ties, wins] = completed;
+      const n = wins + losses + ties;
+      record.hidden = false;
+      record.textContent = `本页 ${n} 局 · ${wins} 胜 ${losses} 负 ${ties} 平（${(wins * 100 / n).toFixed(0)}% 胜率）`;
+    }
     snapshot = next;
     refresh();
   }
