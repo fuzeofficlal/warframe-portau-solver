@@ -12,17 +12,17 @@ async function enableOverlay(tab) {
   if (!Number.isInteger(tab?.id)) return;
   try {
     if (!isOfficialTable(tab.url)) {
-      await chrome.action.setTitle({ tabId: tab.id, title: '先打开 Warframe 官网波陶牌桌再用' });
+      await chrome.action.setTitle({ tabId: tab.id, title: chrome.i18n.getMessage('openOfficialTable') });
       await chrome.action.setBadgeText({ tabId: tab.id, text: '!' });
       return;
     }
     await chrome.scripting.executeScript({
-      target: { tabId: tab.id }, world: 'ISOLATED', files: ['model.js', 'capture.js', 'overlay.js'],
+      target: { tabId: tab.id }, world: 'ISOLATED', files: ['model.js', 'i18n.js', 'capture.js', 'overlay.js'],
     });
-    await chrome.action.setTitle({ tabId: tab.id, title: '打开波陶算牌浮窗' });
+    await chrome.action.setTitle({ tabId: tab.id, title: chrome.i18n.getMessage('openOverlay') });
     await chrome.action.setBadgeText({ tabId: tab.id, text: '' });
   } catch {
-    await chrome.action.setTitle({ tabId: tab.id, title: '浮窗没打开，刷新一下官网页面再点' }).catch(() => {});
+    await chrome.action.setTitle({ tabId: tab.id, title: chrome.i18n.getMessage('reloadTable') }).catch(() => {});
   }
 }
 
@@ -52,9 +52,10 @@ function analyze(round, mode) {
   return { moves: (moves.length ? moves : fallback).slice(0, 3) };
 }
 
-async function openDetails(tab, round) {
+async function openDetails(tab, round, language) {
   const solverUrl = chrome.runtime.getURL('portau.html');
   const fragment = new URLSearchParams({ 'portau-round': JSON.stringify(round) });
+  if (language === 'en' || language === 'zh') fragment.set('portau-lang', language);
   const url = solverUrl + '#' + fragment.toString();
   const views = chrome.runtime.getContexts ? await chrome.runtime.getContexts({ contextTypes: ['TAB'] }) : [];
   const existing = views.find(view => view.windowId === tab.windowId
@@ -79,7 +80,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     return;
   }
   if (message.type === 'portau-details' && sender.tab) {
-    openDetails(sender.tab, message.round).then(
+    openDetails(sender.tab, message.round, message.language).then(
       () => respond({ opened: true }),
       () => respond({ error: '打不开完整版页面。' }),
     );

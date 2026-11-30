@@ -1,0 +1,17 @@
+{
+  "extensionName": {
+    "message": "波陶算牌器 · 官网浮窗"
+  },
+  "extensionDescription": {
+    "message": "在 Warframe 官网波陶牌桌自动读牌，实时给出出牌建议。"
+  },
+  "openOverlay": {
+    "message": "打开波陶算牌浮窗"
+  },
+  "openOfficialTable": {
+    "message": "先打开 Warframe 官网波陶牌桌再用"
+  },
+  "reloadTable": {
+    "message": "浮窗没打开，刷新一下官网页面再点"
+  }
+}

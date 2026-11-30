@@ -1,0 +1,17 @@
+{
+  "extensionName": {
+    "message": "Portau Solver · Live overlay"
+  },
+  "extensionDescription": {
+    "message": "Read visible cards at the official Warframe Portau table and get live move suggestions."
+  },
+  "openOverlay": {
+    "message": "Open Portau Solver overlay"
+  },
+  "openOfficialTable": {
+    "message": "Open the official Warframe Portau table first"
+  },
+  "reloadTable": {
+    "message": "Could not open the overlay. Refresh the table and try again."
+  }
+}

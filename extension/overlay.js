@@ -46,8 +46,9 @@
     button:focus-visible, select:focus-visible { outline: 2px solid #f4c970; outline-offset: 1px; }
     select { max-width: 116px; padding: 3px 5px; }
     main { padding: 10px 13px 12px; border-top: 1px solid #3e304a; }
-    .summary { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 6px; }
+    .summary { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
     .scores, .status, .note, .record { margin: 0; font-size: 12px; color: #cebdd7; }
+    .scores { margin-right: auto; }
     .record { margin-top: 7px; }
     .note { margin-top: 7px; color: #f7d38b; }
     .moves { margin: 7px 0 0; }
@@ -61,19 +62,23 @@
   `);
   shadow.adoptedStyleSheets = [sheet];
   shadow.innerHTML = `
-    <section class="panel" aria-label="波陶算牌浮窗">
+    <section class="panel" aria-label="波陶算牌浮窗" data-i18n-label>
       <header class="bar">
-        <strong class="title">波陶算牌</strong>
-        <button type="button" class="minimize" aria-expanded="true" aria-controls="portau-live-body">收起</button>
-        <button type="button" class="close">关闭</button>
+        <strong class="title" data-i18n>波陶算牌</strong>
+        <button type="button" class="minimize" aria-expanded="true" aria-controls="portau-live-body" data-i18n>收起</button>
+        <button type="button" class="close" data-i18n>关闭</button>
       </header>
       <main id="portau-live-body">
         <div class="summary">
           <p class="scores" hidden></p>
-          <select aria-label="计算模式">
-            <option value="fast">快速</option>
-            <option value="tree">树搜索</option>
-            <option value="policy">策略模型</option>
+          <select class="mode" aria-label="计算模式" data-i18n-label>
+            <option value="fast" data-i18n>快速</option>
+            <option value="tree" data-i18n>树搜索</option>
+            <option value="policy" data-i18n>策略模型</option>
+          </select>
+          <select class="language" aria-label="Language / 语言">
+            <option value="zh" lang="zh-CN">中文</option>
+            <option value="en" lang="en">English</option>
           </select>
         </div>
         <p class="status" role="status" aria-live="polite"></p>
@@ -83,12 +88,16 @@
         </div>
         <p class="note" hidden></p>
         <p class="record" hidden></p>
-        <button type="button" class="detail" disabled>打开完整版</button>
+        <button type="button" class="detail" disabled data-i18n>打开完整版</button>
       </main>
     </section>
   `;
 
-  const mode = shadow.querySelector('select');
+  const locale = createPortauLocale(shadow);
+  const { t } = locale;
+  const mode = shadow.querySelector('.mode');
+  const language = shadow.querySelector('.language');
+  language.value = locale.language;
   const main = shadow.querySelector('main');
   const status = shadow.querySelector('.status');
   const scores = shadow.querySelector('.scores');
@@ -125,26 +134,26 @@
   }
 
   function moveName(move) {
-    if (move.type === 'pass') return '整手重抽';
-    if (move.type === 'trade') return '换掉 ' + label(move.rank);
-    if (move.points === 1) return '用 ' + label(move.rank) + ' 抢 Joker';
-    return move.rank === 14 ? 'Joker 放 ' + label(move.slot) : '出 ' + label(move.rank);
+    if (move.type === 'pass') return t('整手重抽');
+    if (move.type === 'trade') return t('换掉 {0}', label(move.rank));
+    if (move.points === 1) return t('用 {0} 抢 Joker', label(move.rank));
+    return move.rank === 14 ? t('Joker 放 {0}', label(move.slot)) : t('出 {0}', label(move.rank));
   }
 
   function moveValue(move) {
     if (typeof move.win === 'number') return (move.win * 100).toFixed(1) + '%';
-    if (move.type === 'trade') return '−1 分';
+    if (move.type === 'trade') return t('−1 分');
     if (move.type === 'pass') return '';
-    return '+' + move.points + ' 分';
+    return t('+{0} 分', move.points);
   }
 
   function showMoves(result) {
     const [primary, ...rest] = result?.moves ?? [];
     if (!primary) {
-      status.textContent = result?.error ?? '没读到能走的牌。';
+      status.textContent = locale.error(result?.error) ?? t('没读到能走的牌。');
       return;
     }
-    status.textContent = mode.value === 'policy' ? '策略模型首选' : '推荐打法 · 此局模拟胜率';
+    status.textContent = mode.value === 'policy' ? t('策略模型首选') : t('推荐打法 · 此局模拟胜率');
     best.textContent = moveName(primary);
     chance.textContent = moveValue(primary);
     alternatives.replaceChildren(...rest.map(move => {
@@ -173,7 +182,7 @@
         });
         if (requested === revision) showMoves(result);
       } catch {
-        if (requested === revision) status.textContent = '和扩展断开了，重新点一下图标就行。';
+        if (requested === revision) status.textContent = t('和扩展断开了，重新点一下图标就行。');
       } finally {
         inFlight = false;
         if (requested !== revision) queueAnalysis();
@@ -188,16 +197,26 @@
     scores.hidden = !round;
     details.disabled = !round;
     note.hidden = !round || round.freshKnown;
-    note.textContent = note.hidden ? '' : '中途开的浮窗，如果刚换过牌，点下面进完整版手动标一下。';
+    note.textContent = note.hidden ? '' : t('中途开的浮窗，如果刚换过牌，点下面进完整版手动标一下。');
     if (round) {
-      scores.textContent = '你 ' + round.points + ' 分 · 庄家 ' + round.dealerPoints + ' 分';
-      status.textContent = '正在算这手…';
+      scores.textContent = t('你 {0} 分 · 庄家 {1} 分', round.points, round.dealerPoints);
+      status.textContent = t('正在算这手…');
     } else {
       scores.textContent = '';
-      status.textContent = messages[snapshot?.status] ?? messages.unavailable;
+      status.textContent = t(messages[snapshot?.status] ?? messages.unavailable);
     }
     keepOnScreen();
     queueAnalysis();
+  }
+
+  function renderRecord() {
+    const [losses, ties, wins] = completed;
+    const total = wins + losses + ties;
+    record.hidden = total === 0;
+    if (total) {
+      record.textContent = t('本页 {0} 局 · {1} 胜 {2} 负 {3} 平（{4}% 胜率）',
+        total, wins, losses, ties, (wins * 100 / total).toFixed(0));
+    }
   }
 
   function update(next) {
@@ -207,10 +226,7 @@
     if (next.status === 'ended' && [-1, 0, 1].includes(next.outcome)
         && (snapshot?.status !== 'ended' || ![-1, 0, 1].includes(snapshot.outcome))) {
       completed[next.outcome + 1]++;
-      const [losses, ties, wins] = completed;
-      const n = wins + losses + ties;
-      record.hidden = false;
-      record.textContent = `本页 ${n} 局 · ${wins} 胜 ${losses} 负 ${ties} 平（${(wins * 100 / n).toFixed(0)}% 胜率）`;
+      renderRecord();
     }
     snapshot = next;
     refresh();
@@ -218,7 +234,7 @@
 
   function fold(collapsed) {
     main.hidden = collapsed;
-    minimize.textContent = collapsed ? '展开' : '收起';
+    minimize.textContent = collapsed ? t('展开') : t('收起');
     minimize.setAttribute('aria-expanded', String(!collapsed));
   }
 
@@ -269,13 +285,19 @@
   minimize.addEventListener('click', () => { fold(!main.hidden); keepOnScreen(); });
   shadow.querySelector('.close').addEventListener('click', controller.close);
   mode.addEventListener('change', refresh);
+  language.addEventListener('change', () => {
+    locale.setLanguage(language.value);
+    fold(main.hidden);
+    renderRecord();
+    refresh();
+  });
   details.addEventListener('click', async () => {
     if (snapshot?.status !== 'ready') return;
     try {
-      const reply = await chrome.runtime.sendMessage({ type: 'portau-details', round: snapshot.round });
-      if (reply?.error) status.textContent = reply.error;
+      const reply = await chrome.runtime.sendMessage({ type: 'portau-details', round: snapshot.round, language: locale.language });
+      if (reply?.error) status.textContent = locale.error(reply.error);
     } catch {
-      status.textContent = '打不开完整版页面。';
+      status.textContent = t('打不开完整版页面。');
     }
   });
 
