@@ -1,0 +1,72 @@
+{
+  "samples_per_decision": 650,
+  "splits": [
+    {
+      "games": 192,
+      "baseline_wins": 167,
+      "tree_wins": 158,
+      "only_tree": 13,
+      "only_baseline": 22,
+      "paired_ci95": [
+        -0.10706,
+        0.01331
+      ]
+    },
+    {
+      "games": 320,
+      "baseline_wins": 248,
+      "tree_wins": 258,
+      "only_tree": 38,
+      "only_baseline": 28,
+      "paired_ci95": [
+        -0.01847,
+        0.08097
+      ]
+    }
+  ],
+  "combined": {
+    "games": 512,
+    "baseline_wins": 415,
+    "tree_wins": 416,
+    "only_tree": 51,
+    "only_baseline": 50,
+    "paired_ci95": [
+      -0.036556,
+      0.040463
+    ]
+  },
+  "pruning": {
+    "samples_per_decision": 450,
+    "cases": [
+      {
+        "seed": 718,
+        "unpruned_work": 22253,
+        "pruned_work": 21116
+      },
+      {
+        "seed": 722,
+        "unpruned_work": 11110,
+        "pruned_work": 10745
+      },
+      {
+        "seed": 724,
+        "unpruned_work": 10616,
+        "pruned_work": 9790
+      },
+      {
+        "seed": 731,
+        "unpruned_work": 17752,
+        "pruned_work": 10409
+      },
+      {
+        "seed": 738,
+        "unpruned_work": 16570,
+        "pruned_work": 16280
+      }
+    ],
+    "unpruned_work": 78301,
+    "pruned_work": 68340,
+    "work_reduction": 0.127214,
+    "ranked_estimates_identical": true
+  }
+}

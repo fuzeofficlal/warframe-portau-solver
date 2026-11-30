@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>波陶算牌器 · Portau</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="model.js"></script>
+  <script defer src="solver.js"></script>
+  <script defer src="policy.js"></script>
+  <script defer src="worker-handler.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell topbar">
+      <div class="wordmark"><span class="mark" aria-hidden="true">✦</span><span>PORTAU</span></div>
+      <span class="offline"><span aria-hidden="true"></span>本地离线</span>
+      <button id="mobile-answer" class="mobile-answer" type="button" hidden></button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <div><h1>波陶算牌器</h1><p>点好桌面和手牌，直接看这一手怎么打。</p></div>
+      <div class="intro-actions">
+        <button class="quiet" id="bulk" type="button">文本输入</button>
+        <button class="quiet" id="example" type="button">看个例子</button>
+        <button class="quiet" id="reset" type="button">重开一局</button>
+      </div>
+    </div>
+
+    <section class="panel board-panel" aria-labelledby="board-heading">
+      <div class="panel-heading">
+        <div><h2 id="board-heading">桌面</h2><p id="board-help">先选下面的标记，再点对应的牌位。</p></div>
+        <div class="board-count" id="board-count"></div>
+      </div>
+      <div class="board-controls" id="board-tools" role="group" aria-label="桌面标记">
+        <button type="button" data-mark="1" aria-pressed="true"><span class="tool-glyph" aria-hidden="true">◆</span> 普通牌</button>
+        <button type="button" data-mark="2" aria-pressed="false"><span class="tool-glyph" aria-hidden="true">✦</span> Joker</button>
+        <button type="button" data-mark="0" aria-pressed="false"><span class="tool-glyph" aria-hidden="true">×</span> 清空</button>
+      </div>
+      <div class="board" id="board" aria-describedby="board-help"></div>
+      <div id="board-footer" class="board-footer">
+        <p id="board-note">空位上的数字就是出这张能拿的分。</p>
+        <button class="quiet" id="dealer-passed" type="button" hidden>庄家没出牌</button>
+      </div>
+    </section>
+
+    <div class="workbench">
+      <section class="panel entry-panel" aria-labelledby="hand-heading">
+        <div class="panel-heading hand-heading">
+          <div><h2 id="hand-heading">手牌</h2><p id="hand-help">点下面选牌；录错了直接点那张牌改。</p></div>
+          <div class="board-count" id="hand-count"></div>
+        </div>
+        <div class="hand" id="hand" aria-label="手牌"></div>
+        <div class="keys" id="keys" aria-label="选牌键盘"></div>
+        <p class="keyboard-help">可以直接敲键盘：T 是 10，X 是 Joker，退格删牌。</p>
+        <div class="score-row">
+          <label for="points">当前分数</label>
+          <div class="stepper">
+            <button id="score-minus" type="button" aria-label="减 1 分">−</button>
+            <input id="points" type="number" inputmode="numeric" min="0" max="100" aria-label="当前分数">
+            <button id="score-plus" type="button" aria-label="加 1 分">+</button>
+          </div>
+        </div>
+        <details class="advanced" id="advanced">
+          <summary>更多选项</summary>
+          <label class="check"><input id="deck-empty" type="checkbox">牌堆抽空了</label>
+          <label class="discard-label" for="discarded">已知弃牌 <span>选填</span></label>
+          <input id="discarded" class="text-input" autocomplete="off" spellcheck="false" placeholder="比如 A 7 10 Joker">
+          <p class="advanced-help">刚单换来的牌，直接在手牌下面点「刚换的」标上就行。</p>
+        </details>
+      </section>
+
+      <section class="panel results-panel" id="answer-panel" aria-labelledby="results-heading">
+        <div class="panel-heading">
+          <div><h2 id="results-heading">这一手怎么打</h2><p id="method-detail">按打完这局的模拟胜率排。</p></div>
+          <label class="mode-label"><span class="sr-only">计算模式</span>
+            <select id="mode"><option value="650">快速</option><option value="3600">高精度</option><option value="tree">树搜索</option><option value="policy">策略模型</option></select>
+          </label>
+        </div>
+        <div class="calculation">
+          <div id="status" class="status" aria-live="polite"></div>
+          <button class="quiet recalculate" id="solve" type="button" disabled>再算一次</button>
+        </div>
+        <p id="capture-state" class="capture-state" hidden></p>
+        <div id="validation-error" class="validation" role="alert" hidden></div>
+        <div id="empty-results" class="empty-results">
+          <p id="missing-input"></p>
+        </div>
+        <div id="results" hidden></div>
+        <div id="round-notice" class="round-notice" hidden></div>
+      </section>
+    </div>
+    <footer>按 Warframe 官网波陶规则算，暗牌和牌库全在本地模拟，不联网。</footer>
+  </main>
+  <dialog id="bulk-dialog" aria-labelledby="bulk-title">
+    <form id="bulk-form">
+      <div class="panel-heading"><h2 id="bulk-title">文本输入</h2>
+        <button class="quiet" id="close-bulk" type="button">关闭</button>
+      </div>
+      <label for="bulk-board">桌面已有的牌</label>
+      <input id="bulk-board" class="text-input" autocomplete="off" placeholder="比如 3 5 9 Q*">
+      <p>空格隔开；点数后面加 * 表示这个位子放的是 Joker。</p>
+      <label for="bulk-hand">手牌</label>
+      <input id="bulk-hand" class="text-input" autocomplete="off" placeholder="比如 4 7 Q X">
+      <p>X 代表 Joker；牌后面加 * 表示这回合刚单换来的。</p>
+      <label for="bulk-points">当前分数</label>
+      <input id="bulk-points" class="text-input" type="number" min="0" max="100" inputmode="numeric">
+      <p class="validation" id="bulk-error" role="alert" hidden></p>
+      <button class="primary" type="submit">填入牌局</button>
+    </form>
+  </dialog>
+</body>
+</html>

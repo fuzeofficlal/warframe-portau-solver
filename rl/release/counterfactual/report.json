@@ -1,0 +1,228 @@
+{
+  "selected_round": 1,
+  "rounds": [
+    {
+      "hardware": "Tesla T4",
+      "best_epoch": 3,
+      "folds": [
+        {
+          "seed": 29837161,
+          "baseline": {
+            "games": 24000,
+            "wins": 17620,
+            "ties": 739,
+            "unresolved": 0,
+            "mean_margin": 5.8117
+          },
+          "candidate": {
+            "games": 24000,
+            "wins": 17704,
+            "ties": 746,
+            "unresolved": 0,
+            "mean_margin": 5.8528
+          },
+          "only_candidate": 1046,
+          "only_baseline": 962,
+          "win_rate_delta": 0.0035,
+          "paired_ci95": [
+            -0.000159,
+            0.007159
+          ]
+        },
+        {
+          "seed": 87100637,
+          "baseline": {
+            "games": 24000,
+            "wins": 17844,
+            "ties": 746,
+            "unresolved": 0,
+            "mean_margin": 5.946
+          },
+          "candidate": {
+            "games": 24000,
+            "wins": 17905,
+            "ties": 730,
+            "unresolved": 0,
+            "mean_margin": 5.9526
+          },
+          "only_candidate": 1014,
+          "only_baseline": 953,
+          "win_rate_delta": 0.002542,
+          "paired_ci95": [
+            -0.00108,
+            0.006164
+          ]
+        }
+      ],
+      "combined": {
+        "baseline": {
+          "games": 48000,
+          "wins": 35464,
+          "ties": 1485,
+          "unresolved": 0,
+          "mean_margin": 5.8789
+        },
+        "candidate": {
+          "games": 48000,
+          "wins": 35609,
+          "ties": 1476,
+          "unresolved": 0,
+          "mean_margin": 5.9027
+        },
+        "only_candidate": 2060,
+        "only_baseline": 1915,
+        "win_rate_delta": 0.003021,
+        "paired_ci95": [
+          0.000447,
+          0.005595
+        ]
+      },
+      "promoted": true,
+      "seconds": 52.4,
+      "dataset": {
+        "positions": 240608,
+        "continuations": 1503728
+      }
+    },
+    {
+      "hardware": "Tesla T4",
+      "best_epoch": 17,
+      "folds": [
+        {
+          "seed": 53064123,
+          "baseline": {
+            "games": 32000,
+            "wins": 23647,
+            "ties": 1023,
+            "unresolved": 0,
+            "mean_margin": 5.8466
+          },
+          "candidate": {
+            "games": 32000,
+            "wins": 23681,
+            "ties": 1007,
+            "unresolved": 0,
+            "mean_margin": 5.8648
+          },
+          "only_candidate": 1062,
+          "only_baseline": 1028,
+          "win_rate_delta": 0.001063,
+          "paired_ci95": [
+            -0.001738,
+            0.003863
+          ]
+        },
+        {
+          "seed": 120062019,
+          "baseline": {
+            "games": 32000,
+            "wins": 23768,
+            "ties": 1013,
+            "unresolved": 0,
+            "mean_margin": 5.9603
+          },
+          "candidate": {
+            "games": 32000,
+            "wins": 23801,
+            "ties": 998,
+            "unresolved": 0,
+            "mean_margin": 5.9968
+          },
+          "only_candidate": 1118,
+          "only_baseline": 1085,
+          "win_rate_delta": 0.001031,
+          "paired_ci95": [
+            -0.001844,
+            0.003906
+          ]
+        }
+      ],
+      "combined": {
+        "baseline": {
+          "games": 64000,
+          "wins": 47415,
+          "ties": 2036,
+          "unresolved": 0,
+          "mean_margin": 5.9034
+        },
+        "candidate": {
+          "games": 64000,
+          "wins": 47482,
+          "ties": 2005,
+          "unresolved": 0,
+          "mean_margin": 5.9308
+        },
+        "only_candidate": 2180,
+        "only_baseline": 2113,
+        "win_rate_delta": 0.001047,
+        "paired_ci95": [
+          -0.00096,
+          0.003053
+        ]
+      },
+      "promoted": false,
+      "seconds": 80.4,
+      "against_initial": {
+        "previous": {
+          "baseline": {
+            "games": 64000,
+            "wins": 47303,
+            "ties": 2051,
+            "unresolved": 0,
+            "mean_margin": 5.8872
+          },
+          "candidate": {
+            "games": 64000,
+            "wins": 47415,
+            "ties": 2036,
+            "unresolved": 0,
+            "mean_margin": 5.9034
+          },
+          "only_candidate": 2738,
+          "only_baseline": 2626,
+          "win_rate_delta": 0.00175,
+          "paired_ci95": [
+            -0.000493,
+            0.003993
+          ]
+        },
+        "candidate": {
+          "baseline": {
+            "games": 64000,
+            "wins": 47303,
+            "ties": 2051,
+            "unresolved": 0,
+            "mean_margin": 5.8872
+          },
+          "candidate": {
+            "games": 64000,
+            "wins": 47482,
+            "ties": 2005,
+            "unresolved": 0,
+            "mean_margin": 5.9308
+          },
+          "only_candidate": 3782,
+          "only_baseline": 3603,
+          "win_rate_delta": 0.002797,
+          "paired_ci95": [
+            0.000165,
+            0.005429
+          ]
+        }
+      },
+      "dataset": {
+        "positions": 577973,
+        "continuations": 3619191
+      }
+    }
+  ],
+  "cuda_inference": {
+    "provider": "CUDAExecutionProvider",
+    "device_id": 0,
+    "executed_providers": [
+      "CUDAExecutionProvider"
+    ],
+    "cases": 128,
+    "max_abs_error": 1.71661376953125e-05
+  }
+}

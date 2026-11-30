@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "波陶算牌器 · 官网浮窗",
+  "version": "1.1.0",
+  "description": "在 Warframe 官网波陶牌桌自动读牌，实时给出出牌建议。",
+  "permissions": ["activeTab", "scripting"],
+  "action": { "default_title": "打开波陶算牌浮窗" },
+  "background": { "service_worker": "background.js" },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; worker-src 'self'; connect-src 'none'; base-uri 'none'"
+  }
+}

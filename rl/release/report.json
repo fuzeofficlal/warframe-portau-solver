@@ -1,0 +1,221 @@
+{
+  "hardware": "NVIDIA L4",
+  "stages": {
+    "run-v1": {
+      "best_validation": {
+        "phase": "validation",
+        "update": 104,
+        "best_wins": 4184,
+        "games": 6144,
+        "wins": 4184,
+        "ties": 202,
+        "unresolved": 0,
+        "mean_margin": 4.366
+      },
+      "transitions": 7667712,
+      "frozen_snapshots": 0
+    },
+    "run-v2": {
+      "best_validation": {
+        "phase": "validation",
+        "update": 96,
+        "best_wins": 4103,
+        "games": 6144,
+        "wins": 4103,
+        "ties": 187,
+        "unresolved": 0,
+        "mean_margin": 4.212
+      },
+      "transitions": 7667712,
+      "frozen_snapshots": 0
+    },
+    "aggressive": {
+      "best_validation": {
+        "phase": "validation",
+        "update": 360,
+        "best_wins": 4576,
+        "games": 6144,
+        "wins": 4576,
+        "ties": 183,
+        "unresolved": 0,
+        "mean_margin": 5.922
+      },
+      "transitions": 57671680,
+      "frozen_snapshots": 0
+    },
+    "distilled": {
+      "best_validation": {
+        "phase": "validation",
+        "update": 220,
+        "best_wins": 4582,
+        "games": 6144,
+        "wins": 4582,
+        "ties": 213,
+        "unresolved": 0,
+        "mean_margin": 5.961
+      },
+      "transitions": 38010880,
+      "frozen_snapshots": 0
+    },
+    "league": {
+      "best_validation": {
+        "phase": "validation",
+        "update": 0,
+        "best_wins": 4582,
+        "games": 6144,
+        "wins": 4582,
+        "ties": 213,
+        "unresolved": 0,
+        "mean_margin": 5.961
+      },
+      "transitions": 29491200,
+      "frozen_snapshots": 6
+    }
+  },
+  "dataset": {
+    "games": 3000,
+    "lessons": 36702
+  },
+  "total_gpu_decisions": 140509184,
+  "standalone": {
+    "seed": 7829317,
+    "learned": {
+      "games": 20000,
+      "wins": 14780,
+      "ties": 650,
+      "unresolved": 0,
+      "mean_margin": 5.8711
+    },
+    "teacher": {
+      "games": 20000,
+      "wins": 12474,
+      "ties": 738,
+      "unresolved": 0,
+      "mean_margin": 3.3119
+    }
+  },
+  "learned_rollout_search": {
+    "games": 320,
+    "baseline_wins": 248,
+    "candidate_wins": 252,
+    "new_wins": 44,
+    "lost_wins": 40,
+    "win_rate_delta_ci95": [
+      -0.043708,
+      0.068708
+    ]
+  },
+  "tie_break_first": {
+    "games": 320,
+    "baseline_wins": 248,
+    "candidate_wins": 263,
+    "new_wins": 33,
+    "lost_wins": 18,
+    "win_rate_delta_ci95": [
+      0.003368,
+      0.090382
+    ]
+  },
+  "tie_break_confirmation": {
+    "games": 384,
+    "baseline_wins": 323,
+    "candidate_wins": 320,
+    "new_wins": 23,
+    "lost_wins": 26,
+    "win_rate_delta_ci95": [
+      -0.04358,
+      0.027955
+    ]
+  },
+  "tie_break_combined": {
+    "games": 704,
+    "baseline_wins": 571,
+    "candidate_wins": 583,
+    "new_wins": 56,
+    "lost_wins": 44,
+    "win_rate_delta_ci95": [
+      -0.010787,
+      0.044878
+    ]
+  },
+  "league_against_distilled": {
+    "new_first": {
+      "games": 16000,
+      "wins": 9175,
+      "ties": 687,
+      "unresolved": 0,
+      "mean_margin": 2.0994
+    },
+    "new_second": {
+      "games": 16000,
+      "wins": 6919,
+      "ties": 693,
+      "unresolved": 0,
+      "mean_margin": -1.0148
+    },
+    "combined": {
+      "games": 32000,
+      "wins": 16094,
+      "ties": 1380,
+      "unresolved": 0,
+      "mean_margin": 0.5423
+    }
+  },
+  "league_against_v1": {
+    "new_first": {
+      "games": 12000,
+      "wins": 7619,
+      "ties": 486,
+      "unresolved": 0,
+      "mean_margin": 3.3422
+    },
+    "new_second": {
+      "games": 12000,
+      "wins": 6004,
+      "ties": 500,
+      "unresolved": 0,
+      "mean_margin": 0.3738
+    },
+    "combined": {
+      "games": 24000,
+      "wins": 13623,
+      "ties": 986,
+      "unresolved": 0,
+      "mean_margin": 1.858
+    }
+  },
+  "league_on_house": {
+    "seed": 20597300,
+    "learned": {
+      "games": 20000,
+      "wins": 14798,
+      "ties": 658,
+      "unresolved": 0,
+      "mean_margin": 5.8693
+    },
+    "teacher": {
+      "games": 20000,
+      "wins": 12483,
+      "ties": 707,
+      "unresolved": 0,
+      "mean_margin": 3.3311
+    }
+  },
+  "distilled_on_same_house_deals": {
+    "seed": 20597300,
+    "learned": {
+      "games": 20000,
+      "wins": 14844,
+      "ties": 611,
+      "unresolved": 0,
+      "mean_margin": 5.9195
+    },
+    "teacher": {
+      "games": 20000,
+      "wins": 12483,
+      "ties": 707,
+      "unresolved": 0,
+      "mean_margin": 3.3311
+    }
+  }
+}
